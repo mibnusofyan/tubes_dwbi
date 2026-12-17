@@ -1,0 +1,7 @@
+kode_kpi,perspektif_bsc,sasaran_strategis,nama_kpi,satuan,arah,target,dasar_target
+K1,Pelanggan (Mahasiswa),Meningkatkan kelulusan tepat waktu,Tingkat kelulusan tepat waktu,%,>=,50.0,BAN-PT IAPS 4.0 program sarjana: kelulusan tepat waktu (PTW) >= 50% mendapat skor 4
+K2,Pelanggan (Mahasiswa),Menekan angka putus studi,Angka putus studi,%,<=,15.0,BAN-PT IAPS 4.0 program sarjana: keberhasilan studi (PPS) >= 85% mendapat skor 4; komplemennya putus studi <= 15%
+K3,Pelanggan (Mahasiswa),Meningkatkan capaian akademik,Rata-rata nilai semester,skala 0-20,>=,13.0,"Kuartil atas (P75) 16 prodi berdata kurikuler lengkap = 12,80, dibulatkan ke atas ke bilangan bulat"
+K4,Pelanggan (Mahasiswa),Meningkatkan capaian akademik,Rasio kelulusan unit kurikuler,%,>=,75.0,"Kuartil atas (P75) 16 prodi berdata kurikuler lengkap = 74,4%, dibulatkan ke atas ke kelipatan 5"
+K5,Pelanggan (Mahasiswa),Menjaga keberlanjutan finansial studi,Mahasiswa tanpa tunggakan biaya kuliah,%,>=,90.0,"Kuartil atas (P75) 17 prodi = 88,0%, dibulatkan ke atas ke kelipatan 5"
+K6,Pelanggan (Mahasiswa),Mendeteksi dini mahasiswa berisiko,Mahasiswa aktif yang diprediksi berisiko putus studi,%,<=,15.0,Selaras dengan target K2 (putus studi <= 15%)

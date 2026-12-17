@@ -1,0 +1,17 @@
+# Berkas sementara Python dan Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Berkas kunci Office yang muncul saat dokumen sedang dibuka
+~$*
+
+# Power BI Desktop: pengaturan lokal (berisi tanda tangan DPAPI laptop ini) dan cache model
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Panduan tugas dari dosen, bukan karya kelompok
+Tugas_Besar_DWBI_2026.pdf
+
+# Transkrip lengkap sesi AI: diunggah hanya jika kelompok sudah memutuskannya
+bukti_ai/transkrip_claude_code.html

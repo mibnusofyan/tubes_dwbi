@@ -1,0 +1,5 @@
+# Berkas teks disimpan dengan akhir baris LF di repositori; Git di Windows mengembalikannya ke CRLF saat checkout
+* text=auto
+
+# Data mentah disimpan apa adanya, byte demi byte sama dengan unduhan asli
+data/raw/** -text
