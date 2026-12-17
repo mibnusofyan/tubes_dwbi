@@ -1,0 +1,190 @@
+SET
+BEGIN
+CREATE TABLE
+COPY 4424
+  target  | panjang | count 
+----------+---------+-------
+ Dropout  |       7 |  1421
+ Enrolled |       8 |   794
+ Graduate |       8 |  2209
+(3 rows)
+
+INSERT 0 4424
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+COPY 17
+COPY 18
+COPY 35
+COPY 49
+COPY 21
+COPY 6
+COPY 16
+COPY 3
+COPY 6
+COPY 12
+COPY 17
+COPY 16
+COPY 10
+INSERT 0 10
+INSERT 0 17
+INSERT 0 18
+INSERT 0 35
+INSERT 0 49
+INSERT 0 8
+INSERT 0 3
+INSERT 0 6
+INSERT 0 4424
+INSERT 0 4424
+         tabel         | baris 
+-----------------------+-------
+ staging.stg_mahasiswa |  4424
+ dim_waktu             |    11
+ dim_program_studi     |    18
+ dim_mahasiswa         |  4424
+ dim_jalur_masuk       |    19
+ dim_pendidikan        |    36
+ dim_pekerjaan         |    50
+ dim_finansial         |     9
+ dim_status_akademik   |     4
+ dim_kategori_risiko   |     4
+ ref_target_kpi        |     6
+ fact_studi_mahasiswa  |  4424
+ v_studi_mahasiswa     |  4424
+(13 rows)
+
+ baris_ke_tidak_diketahui | tanpa_kurikuler | nilai_s1_valid | nilai_s2_valid | diambil_s1 | lulus_s1 | diambil_s2 | lulus_s2 | rata_nilai_masuk 
+--------------------------+-----------------+----------------+----------------+------------+----------+------------+----------+------------------
+                        0 |             180 |           3706 |           3554 |      27741 |    20822 |      27571 |    19624 |         126.9781
+(1 row)
+
+ diambil_s1 | lulus_s1 | diambil_s2 | lulus_s2 | rata_nilai_masuk | nilai_s1_pos | nilai_s2_pos 
+------------+----------+------------+----------+------------------+--------------+--------------
+      27741 |    20822 |      27571 |    19624 |         126.9781 |         3706 |         3554
+(1 row)
+
+  tingkat  | kode_kpi |                       nama_kpi                       | target | nilai_aktual |   status_kpi   
+-----------+----------+------------------------------------------------------+--------+--------------+----------------
+ Institusi | K1       | Tingkat kelulusan tepat waktu                        |  50.00 |        49.93 | Tidak tercapai
+ Institusi | K2       | Angka putus studi                                    |  15.00 |        32.12 | Tidak tercapai
+ Institusi | K3       | Rata-rata nilai semester                             |  13.00 |        12.72 | Tidak tercapai
+ Institusi | K4       | Rasio kelulusan unit kurikuler                       |  75.00 |        73.12 | Tidak tercapai
+ Institusi | K5       | Mahasiswa tanpa tunggakan biaya kuliah               |  90.00 |        88.07 | Tidak tercapai
+ Institusi | K6       | Mahasiswa aktif yang diprediksi berisiko putus studi |  15.00 |              | Belum dihitung
+(6 rows)
+
+ angkatan |  k1   |  k2   |  k3   |  k4   |  k5   |  n  
+----------+-------+-------+-------+-------+-------+-----
+ 2008     | 43.78 | 35.38 | 12.36 | 66.86 | 92.12 | 571
+ 2009     | 46.90 | 32.65 | 12.51 | 71.55 | 85.93 | 533
+ 2010     | 48.19 | 34.67 | 12.53 | 70.17 | 84.38 | 525
+ 2011     | 51.31 | 33.65 | 12.69 | 71.21 | 87.59 | 419
+ 2012     | 47.61 | 35.01 | 12.69 | 73.52 | 86.90 | 397
+ 2013     | 48.90 | 38.40 | 12.78 | 70.24 | 89.50 | 362
+ 2014     | 53.33 | 30.26 | 12.97 | 77.48 | 90.00 | 390
+ 2015     | 55.73 | 24.04 | 12.85 | 78.19 | 92.13 | 445
+ 2016     | 55.56 | 28.26 | 13.11 | 78.33 | 90.58 | 414
+ 2017     | 51.36 | 27.72 | 12.93 | 76.40 | 80.71 | 368
+(10 rows)
+
+               prodi                |  k1   |  k2   |  k3   |  k4   |  k5   |  n  
+------------------------------------+-------+-------+-------+-------+-------+-----
+ Agronomi                           | 41.43 | 40.95 | 12.79 | 67.60 | 78.10 | 210
+ Desain Animasi dan Multimedia      | 44.65 | 38.14 | 12.75 | 89.74 | 86.51 | 215
+ Desain Komunikasi                  | 58.85 | 22.57 | 12.77 | 81.12 | 90.71 | 226
+ Ekuinkultur (Peternakan Kuda)      | 29.79 | 55.32 | 12.85 | 57.83 | 80.85 | 141
+ Jurnalistik dan Komunikasi         | 59.21 | 30.51 | 12.91 | 78.88 | 86.10 | 331
+ Keperawatan                        | 71.54 | 15.40 | 13.40 | 82.44 | 96.08 | 766
+ Keperawatan Hewan                  | 51.04 | 26.71 | 13.19 | 71.92 | 87.24 | 337
+ Kesehatan Gigi dan Mulut           | 41.86 | 38.37 | 12.62 | 66.64 | 91.86 |  86
+ Manajemen                          | 36.32 | 35.26 | 11.92 | 65.41 | 86.84 | 380
+ Manajemen (kelas malam)            | 29.10 | 50.75 | 12.10 | 63.28 | 82.46 | 268
+ Manajemen Periklanan dan Pemasaran | 46.64 | 35.45 | 12.77 | 70.61 | 86.19 | 268
+ Pariwisata                         | 45.63 | 38.10 | 12.15 | 67.00 | 85.71 | 252
+ Pekerjaan Sosial                   | 69.86 | 18.31 | 12.36 | 79.60 | 92.39 | 355
+ Pekerjaan Sosial (kelas malam)     | 57.21 | 33.02 | 12.40 | 72.94 | 86.98 | 215
+ Pendidikan Dasar                   | 29.69 | 44.27 | 12.44 | 72.73 | 88.02 | 192
+ Teknik Informatika                 |  8.24 | 54.12 | 12.72 | 44.39 | 83.53 | 170
+ Teknologi Produksi Biofuel         |  8.33 | 66.67 | 12.42 | 56.33 | 75.00 |  12
+(17 rows)
+
+                        rumpun                        |  n   |  k2   
+------------------------------------------------------+------+-------
+ Bisnis, administrasi dan hukum                       |  916 | 39.85
+ Ilmu sosial, jurnalistik dan informasi               |  331 | 30.51
+ Jasa                                                 |  252 | 38.10
+ Kesehatan dan kesejahteraan                          | 1422 | 20.18
+ Pendidikan                                           |  192 | 44.27
+ Pertanian, kehutanan, perikanan dan kedokteran hewan |  688 | 36.92
+ Seni dan humaniora                                   |  441 | 30.16
+ Teknik, manufaktur dan konstruksi                    |   12 | 66.67
+ Teknologi informasi dan komunikasi                   |  170 | 54.12
+(9 rows)
+
+    tingkat    |           kelompok            | kode_kpi | nilai_aktual | cakupan_data_pct |     status_kpi     
+---------------+-------------------------------+----------+--------------+------------------+--------------------
+ Program studi | Desain Animasi dan Multimedia | K3       |        12.75 |             16.3 | Data tidak lengkap
+ Program studi | Desain Animasi dan Multimedia | K4       |        89.74 |             16.3 | Data tidak lengkap
+ Rumpun ISCED  | Seni dan humaniora            | K3       |        12.77 |             59.2 | Tidak tercapai
+ Rumpun ISCED  | Seni dan humaniora            | K4       |        83.11 |             59.2 | Tercapai
+(4 rows)
+
+    tingkat    |     status_kpi     | count 
+---------------+--------------------+-------
+ Angkatan      | Belum dihitung     |    10
+ Angkatan      | Tercapai           |    14
+ Angkatan      | Tidak tercapai     |    36
+ Institusi     | Belum dihitung     |     1
+ Institusi     | Tidak tercapai     |     5
+ Program studi | Belum dihitung     |    17
+ Program studi | Data tidak lengkap |     2
+ Program studi | Tercapai           |    16
+ Program studi | Tidak tercapai     |    67
+ Rumpun ISCED  | Belum dihitung     |     9
+ Rumpun ISCED  | Tercapai           |     8
+ Rumpun ISCED  | Tidak tercapai     |    37
+(12 rows)
+
+ cakupan_min_angkatan | cakupan_institusi 
+----------------------+-------------------
+                 94.4 |              95.9
+(1 row)
+
+ kode_status | count 
+-------------+-------
+ Dropout     |  1421
+ Enrolled    |   794
+ Graduate    |  2209
+(3 rows)
+
+ tahun_angkatan | sk_waktu |           periode_ekonomi           | pengangguran_pct | pengangguran_dataset | jarak_pemetaan 
+----------------+----------+-------------------------------------+------------------+----------------------+----------------
+                |        0 | Tidak diketahui                     |                  |                      |               
+           2008 |     2008 | Krisis finansial global (2008–2010) |             7.55 |                  7.6 |           0.06
+           2009 |     2009 | Krisis finansial global (2008–2010) |             9.43 |                  9.4 |           0.07
+           2010 |     2010 | Krisis finansial global (2008–2010) |            10.77 |                 10.8 |           0.03
+           2011 |     2011 | Krisis utang dan Troika (2011–2014) |            12.72 |                 12.7 |           0.08
+           2012 |     2012 | Krisis utang dan Troika (2011–2014) |            15.51 |                 15.5 |           0.05
+           2013 |     2013 | Krisis utang dan Troika (2011–2014) |            16.24 |                 16.2 |           0.13
+           2014 |     2014 | Krisis utang dan Troika (2011–2014) |            13.88 |                 13.9 |           0.09
+           2015 |     2015 | Pemulihan (2015–2017)               |            12.40 |                 12.4 |           0.21
+           2016 |     2016 | Pemulihan (2015–2017)               |            11.06 |                 11.1 |           0.07
+           2017 |     2017 | Pemulihan (2015–2017)               |             8.88 |                  8.9 |           0.25
+(11 rows)
+
+ROLLBACK
+ fakta_setelah_rollback | prodi_setelah_rollback | staging_setelah_rollback 
+------------------------+------------------------+--------------------------
+                      0 |                      1 |                        0
+(1 row)
+

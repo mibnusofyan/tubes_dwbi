@@ -14,6 +14,7 @@ Repositori ini diisi bertahap, satu commit per fase.
 |---|---|---|---|
 | 1 | Objective, Balanced Scorecard, dan KPI | Bagian 2 | Selesai (draf) |
 | 2 | Akuisisi data dan EDA | Bagian 3 | Selesai (draf) |
+| 3 | Star schema dan DDL | Bagian 4 | Selesai (draf) |
 
 ## Fase 1 — Objective, Balanced Scorecard, dan KPI
 
@@ -61,6 +62,26 @@ Temuan utama EDA:
 | `notebooks/01_eda.ipynb` | EDA: profil data, sembilan grafik, verifikasi pemetaan tahun angkatan, dan aturan transformasi |
 | `laporan/bagian3_analisis_sumber_data.md` | Bagian 3 laporan, dengan grafik di `laporan/gambar/eda_*.png` |
 
+## Fase 3 — Star schema dan DDL
+
+Star schema diimplementasikan di PostgreSQL 18, database `dw_pendidikan` dengan schema `staging` dan `dw`:
+
+- Tabel fakta `dw.fact_studi_mahasiswa` dengan grain satu mahasiswa pada satu pendaftaran (4.424 baris) dan 12 foreign key.
+- Sembilan dimensi: waktu, program studi, mahasiswa, jalur masuk, pendidikan, pekerjaan, finansial, status akademik, dan kategori risiko. Dimensi pendidikan dan pekerjaan dipakai ulang (*role-playing*) untuk pendidikan sebelumnya, ayah, dan ibu lewat lima view.
+- Tabel referensi `dw.ref_target_kpi` dan tujuh view, termasuk `dw.v_kpi` yang menghitung K1–K6.
+- Database menegakkan 12 foreign key, 10 UNIQUE, dan 20 CHECK. Semua 29 uji constraint lulus.
+- Uji muat penuh seluruh data asli dalam satu transaksi yang dibatalkan (ROLLBACK) menghasilkan KPI yang sama dengan baseline EDA.
+
+| Berkas | Isi |
+|---|---|
+| `sql/00_buat_database.sql` | Membuat database `dw_pendidikan` |
+| `sql/01_ddl_star_schema.sql` | Schema `staging` dan `dw`: tabel, primary key, foreign key, constraint, dan indeks |
+| `sql/02_view_analitik.sql` | Tujuh view: lima view role-playing, `dw.v_studi_mahasiswa`, dan `dw.v_kpi` |
+| `sql/03_uji_ddl.sql` | 29 uji constraint, diakhiri ROLLBACK |
+| `sql/star_schema.dbml`, `laporan/gambar/bab4_star_schema.png` | Diagram star schema, dibuat dari katalog database oleh `scripts/04_gambar_star_schema.py` |
+| `sql/log/` | Keluaran uji DDL, uji muat penuh, dan struktur database |
+| `laporan/bagian4_star_schema.md` | Bagian 4 laporan. Screenshot pgAdmin di §4.11 belum ditambahkan |
+
 ## Menjalankan ulang
 
 Dari folder proyek, dengan Python 3.13 beserta pandas, NumPy, SciPy, matplotlib, dan Jupyter:
@@ -70,4 +91,11 @@ python -I scripts/01_siapkan_lookup.py            # codebook UCI → data/lookup
 python -I scripts/02_siapkan_makro_worldbank.py   # JSON World Bank → data/pendukung/makro_portugal_worldbank.csv
 # buka notebooks/01_eda.ipynb lalu Run All        → gambar eda_*, pemetaan_makro_tahun.csv, target_kpi.csv
 python scripts/03_gambar_peta_strategi.py         # gambar peta strategi Bagian 2
+
+# PostgreSQL 18 dengan folder bin-nya di PATH. Di PowerShell jalankan dulu: $env:PGCLIENTENCODING = "UTF8"
+psql -h localhost -U postgres -d postgres -f sql/00_buat_database.sql
+psql -h localhost -U postgres -d dw_pendidikan -v ON_ERROR_STOP=1 -f sql/01_ddl_star_schema.sql   # membuat ulang dari nol: data lama terhapus
+psql -h localhost -U postgres -d dw_pendidikan -v ON_ERROR_STOP=1 -f sql/02_view_analitik.sql
+psql -h localhost -U postgres -d dw_pendidikan -f sql/03_uji_ddl.sql   # 29 uji, diakhiri ROLLBACK
+python scripts/04_gambar_star_schema.py   # diagram Bagian 4 dan sql/star_schema.dbml dari katalog database
 ```

@@ -1,0 +1,176 @@
+== Bukti struktur data warehouse (dibuat dari katalog PostgreSQL) ==
+      waktu_cek      |   database    |                                 version                                 
+---------------------+---------------+-------------------------------------------------------------------------
+ 2026-12-11 02:02:15 | dw_pendidikan | PostgreSQL 18.1 on x86_64-windows, compiled by msvc-19.44.35219, 64-bit
+(1 row)
+
+
+== Schema ==
+       List of schemas
+  Name   |       Owner       
+---------+-------------------
+ dw      | postgres
+ public  | pg_database_owner
+ staging | postgres
+(3 rows)
+
+== Tabel ==
+               List of tables
+ Schema  |     Name      | Type  |  Owner   
+---------+---------------+-------+----------
+ staging | stg_mahasiswa | table | postgres
+(1 row)
+
+                  List of tables
+ Schema |         Name         | Type  |  Owner   
+--------+----------------------+-------+----------
+ dw     | dim_finansial        | table | postgres
+ dw     | dim_jalur_masuk      | table | postgres
+ dw     | dim_kategori_risiko  | table | postgres
+ dw     | dim_mahasiswa        | table | postgres
+ dw     | dim_pekerjaan        | table | postgres
+ dw     | dim_pendidikan       | table | postgres
+ dw     | dim_program_studi    | table | postgres
+ dw     | dim_status_akademik  | table | postgres
+ dw     | dim_waktu            | table | postgres
+ dw     | fact_studi_mahasiswa | table | postgres
+ dw     | ref_target_kpi       | table | postgres
+(11 rows)
+
+== View ==
+                  List of views
+ Schema |         Name          | Type |  Owner   
+--------+-----------------------+------+----------
+ dw     | v_dim_pekerjaan_ayah  | view | postgres
+ dw     | v_dim_pekerjaan_ibu   | view | postgres
+ dw     | v_dim_pend_ayah       | view | postgres
+ dw     | v_dim_pend_ibu        | view | postgres
+ dw     | v_dim_pend_sebelumnya | view | postgres
+ dw     | v_kpi                 | view | postgres
+ dw     | v_studi_mahasiswa     | view | postgres
+(7 rows)
+
+== Prosedur ==
+                              List of functions
+ Schema |        Name         | Result data type | Argument data types | Type 
+--------+---------------------+------------------+---------------------+------
+ dw     | pr_isi_baris_bawaan |                  |                     | proc
+(1 row)
+
+== Struktur tabel fakta ==
+                    Table "dw.fact_studi_mahasiswa"
+         Column         |     Type     | Collation | Nullable | Default 
+------------------------+--------------+-----------+----------+---------
+ sk_mahasiswa           | integer      |           | not null | 
+ sk_waktu               | smallint     |           | not null | 
+ sk_prodi               | smallint     |           | not null | 
+ sk_jalur_masuk         | smallint     |           | not null | 
+ sk_pend_sebelumnya     | smallint     |           | not null | 
+ sk_pend_ibu            | smallint     |           | not null | 
+ sk_pend_ayah           | smallint     |           | not null | 
+ sk_pekerjaan_ibu       | smallint     |           | not null | 
+ sk_pekerjaan_ayah      | smallint     |           | not null | 
+ sk_finansial           | smallint     |           | not null | 
+ sk_status              | smallint     |           | not null | 
+ sk_kategori_risiko     | smallint     |           | not null | 0
+ jumlah_mahasiswa       | smallint     |           | not null | 1
+ flag_dropout           | smallint     |           | not null | 
+ flag_lulus_tepat_waktu | smallint     |           | not null | 
+ nilai_pend_sebelumnya  | numeric(4,1) |           |          | 
+ nilai_masuk            | numeric(4,1) |           |          | 
+ kurikuler_tercatat     | boolean      |           | not null | 
+ unit_diakui_s1         | smallint     |           |          | 
+ unit_diambil_s1        | smallint     |           |          | 
+ unit_dievaluasi_s1     | smallint     |           |          | 
+ unit_lulus_s1          | smallint     |           |          | 
+ unit_tanpa_evaluasi_s1 | smallint     |           |          | 
+ nilai_rata_s1          | numeric(6,4) |           |          | 
+ unit_diakui_s2         | smallint     |           |          | 
+ unit_diambil_s2        | smallint     |           |          | 
+ unit_dievaluasi_s2     | smallint     |           |          | 
+ unit_lulus_s2          | smallint     |           |          | 
+ unit_tanpa_evaluasi_s2 | smallint     |           |          | 
+ nilai_rata_s2          | numeric(6,4) |           |          | 
+ skor_risiko            | numeric(5,4) |           |          | 
+Indexes:
+    "pk_fact_studi_mahasiswa" PRIMARY KEY, btree (sk_mahasiswa)
+    "ix_fakta_sk_finansial" btree (sk_finansial)
+    "ix_fakta_sk_jalur_masuk" btree (sk_jalur_masuk)
+    "ix_fakta_sk_kategori_risiko" btree (sk_kategori_risiko)
+    "ix_fakta_sk_pekerjaan_ayah" btree (sk_pekerjaan_ayah)
+    "ix_fakta_sk_pekerjaan_ibu" btree (sk_pekerjaan_ibu)
+    "ix_fakta_sk_pend_ayah" btree (sk_pend_ayah)
+    "ix_fakta_sk_pend_ibu" btree (sk_pend_ibu)
+    "ix_fakta_sk_pend_sebelumnya" btree (sk_pend_sebelumnya)
+    "ix_fakta_sk_prodi" btree (sk_prodi)
+    "ix_fakta_sk_status" btree (sk_status)
+    "ix_fakta_sk_waktu" btree (sk_waktu)
+Check constraints:
+    "ck_fakta_flag_status" CHECK ((flag_dropout = ANY (ARRAY[0, 1])) AND (flag_lulus_tepat_waktu = ANY (ARRAY[0, 1])) AND (flag_dropout + flag_lulus_tepat_waktu) <= 1)
+    "ck_fakta_jumlah_mahasiswa" CHECK (jumlah_mahasiswa = 1)
+    "ck_fakta_kurikuler_konsisten" CHECK (NOT kurikuler_tercatat AND num_nonnulls(unit_diakui_s1, unit_diambil_s1, unit_dievaluasi_s1, unit_lulus_s1, unit_tanpa_evaluasi_s1, nilai_rata_s1, unit_diakui_s2, unit_diambil_s2, unit_dievaluasi_s2, unit_lulus_s2, unit_tanpa_evaluasi_s2, nilai_rata_s2) = 0 OR kurikuler_tercatat AND num_nulls(unit_diakui_s1, unit_diambil_s1, unit_dievaluasi_s1, unit_lulus_s1, unit_tanpa_evaluasi_s1, unit_diakui_s2, unit_diambil_s2, unit_dievaluasi_s2, unit_lulus_s2, unit_tanpa_evaluasi_s2) = 0)
+    "ck_fakta_nilai_awal_rentang" CHECK (nilai_pend_sebelumnya >= 0::numeric AND nilai_pend_sebelumnya <= 200::numeric AND nilai_masuk >= 0::numeric AND nilai_masuk <= 200::numeric)
+    "ck_fakta_nilai_s1_null_tanpa_lulus" CHECK ((nilai_rata_s1 IS NOT NULL) = (COALESCE(unit_lulus_s1::integer, 0) > 0))
+    "ck_fakta_nilai_s1_rentang" CHECK (nilai_rata_s1 > 0::numeric AND nilai_rata_s1 <= 20::numeric)
+    "ck_fakta_nilai_s2_null_tanpa_lulus" CHECK ((nilai_rata_s2 IS NOT NULL) = (COALESCE(unit_lulus_s2::integer, 0) > 0))
+    "ck_fakta_nilai_s2_rentang" CHECK (nilai_rata_s2 > 0::numeric AND nilai_rata_s2 <= 20::numeric)
+    "ck_fakta_skor_risiko_rentang" CHECK (skor_risiko >= 0::numeric AND skor_risiko <= 1::numeric)
+    "ck_fakta_unit_s1_valid" CHECK (unit_diakui_s1 >= 0 AND unit_diambil_s1 >= 0 AND unit_dievaluasi_s1 >= 0 AND unit_tanpa_evaluasi_s1 >= 0 AND unit_lulus_s1 >= 0 AND unit_lulus_s1 <= unit_diambil_s1)
+    "ck_fakta_unit_s2_valid" CHECK (unit_diakui_s2 >= 0 AND unit_diambil_s2 >= 0 AND unit_dievaluasi_s2 >= 0 AND unit_tanpa_evaluasi_s2 >= 0 AND unit_lulus_s2 >= 0 AND unit_lulus_s2 <= unit_diambil_s2)
+Foreign-key constraints:
+    "fk_fakta_finansial" FOREIGN KEY (sk_finansial) REFERENCES dw.dim_finansial(sk_finansial)
+    "fk_fakta_jalur_masuk" FOREIGN KEY (sk_jalur_masuk) REFERENCES dw.dim_jalur_masuk(sk_jalur_masuk)
+    "fk_fakta_kategori_risiko" FOREIGN KEY (sk_kategori_risiko) REFERENCES dw.dim_kategori_risiko(sk_kategori_risiko)
+    "fk_fakta_mahasiswa" FOREIGN KEY (sk_mahasiswa) REFERENCES dw.dim_mahasiswa(sk_mahasiswa)
+    "fk_fakta_pekerjaan_ayah" FOREIGN KEY (sk_pekerjaan_ayah) REFERENCES dw.dim_pekerjaan(sk_pekerjaan)
+    "fk_fakta_pekerjaan_ibu" FOREIGN KEY (sk_pekerjaan_ibu) REFERENCES dw.dim_pekerjaan(sk_pekerjaan)
+    "fk_fakta_pend_ayah" FOREIGN KEY (sk_pend_ayah) REFERENCES dw.dim_pendidikan(sk_pendidikan)
+    "fk_fakta_pend_ibu" FOREIGN KEY (sk_pend_ibu) REFERENCES dw.dim_pendidikan(sk_pendidikan)
+    "fk_fakta_pend_sebelumnya" FOREIGN KEY (sk_pend_sebelumnya) REFERENCES dw.dim_pendidikan(sk_pendidikan)
+    "fk_fakta_prodi" FOREIGN KEY (sk_prodi) REFERENCES dw.dim_program_studi(sk_prodi)
+    "fk_fakta_status" FOREIGN KEY (sk_status) REFERENCES dw.dim_status_akademik(sk_status)
+    "fk_fakta_waktu" FOREIGN KEY (sk_waktu) REFERENCES dw.dim_waktu(sk_waktu)
+
+== Foreign key tabel fakta ==
+        constraint        |                                        definisi                                        
+--------------------------+----------------------------------------------------------------------------------------
+ fk_fakta_finansial       | FOREIGN KEY (sk_finansial) REFERENCES dw.dim_finansial(sk_finansial)
+ fk_fakta_jalur_masuk     | FOREIGN KEY (sk_jalur_masuk) REFERENCES dw.dim_jalur_masuk(sk_jalur_masuk)
+ fk_fakta_kategori_risiko | FOREIGN KEY (sk_kategori_risiko) REFERENCES dw.dim_kategori_risiko(sk_kategori_risiko)
+ fk_fakta_mahasiswa       | FOREIGN KEY (sk_mahasiswa) REFERENCES dw.dim_mahasiswa(sk_mahasiswa)
+ fk_fakta_pekerjaan_ayah  | FOREIGN KEY (sk_pekerjaan_ayah) REFERENCES dw.dim_pekerjaan(sk_pekerjaan)
+ fk_fakta_pekerjaan_ibu   | FOREIGN KEY (sk_pekerjaan_ibu) REFERENCES dw.dim_pekerjaan(sk_pekerjaan)
+ fk_fakta_pend_ayah       | FOREIGN KEY (sk_pend_ayah) REFERENCES dw.dim_pendidikan(sk_pendidikan)
+ fk_fakta_pend_ibu        | FOREIGN KEY (sk_pend_ibu) REFERENCES dw.dim_pendidikan(sk_pendidikan)
+ fk_fakta_pend_sebelumnya | FOREIGN KEY (sk_pend_sebelumnya) REFERENCES dw.dim_pendidikan(sk_pendidikan)
+ fk_fakta_prodi           | FOREIGN KEY (sk_prodi) REFERENCES dw.dim_program_studi(sk_prodi)
+ fk_fakta_status          | FOREIGN KEY (sk_status) REFERENCES dw.dim_status_akademik(sk_status)
+ fk_fakta_waktu           | FOREIGN KEY (sk_waktu) REFERENCES dw.dim_waktu(sk_waktu)
+(12 rows)
+
+== Jumlah constraint per jenis (schema dw) ==
+    jenis    | jumlah 
+-------------+--------
+ NOT NULL    |     81
+ CHECK       |     20
+ FOREIGN KEY |     12
+ PRIMARY KEY |     11
+ UNIQUE      |     10
+(5 rows)
+
+== Isi baris bawaan ==
+        tabel        | kunci |      label      
+---------------------+-------+-----------------
+ dim_waktu           | 0     | Tidak diketahui
+ dim_program_studi   | 0     | Tidak diketahui
+ dim_jalur_masuk     | 0     | Tidak diketahui
+ dim_pendidikan      | 0     | Tidak diketahui
+ dim_pekerjaan       | 0     | Tidak diketahui
+ dim_finansial       | 0     | Tidak diketahui
+ dim_status_akademik | 0     | Tidak diketahui
+ dim_kategori_risiko | 0     | Belum dinilai
+ dim_kategori_risiko | 1     | Rendah
+ dim_kategori_risiko | 2     | Sedang
+ dim_kategori_risiko | 3     | Tinggi
+(11 rows)
+

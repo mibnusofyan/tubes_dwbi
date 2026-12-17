@@ -1,0 +1,162 @@
+// Dibuat otomatis dari katalog PostgreSQL oleh scripts/04_gambar_star_schema.py.
+// Tempel ke https://dbdiagram.io untuk melihat atau mengedit diagram. Sumber kebenaran tetap
+// sql/01_ddl_star_schema.sql; jalankan ulang skrip ini setiap kali DDL berubah.
+
+Table dw.fact_studi_mahasiswa [note: 'Fakta hasil studi mahasiswa. Grain: 1 baris = 1 mahasiswa pada satu pendaftaran (snapshot dari pendaftaran sampai akhir masa studi normal).'] {
+  sk_mahasiswa integer [pk, note: 'PK sekaligus FK ke dim_mahasiswa (menjamin grain 1 baris per mahasiswa)']
+  sk_waktu smallint [not null, note: 'FK ke dim_waktu (tahun angkatan)']
+  sk_prodi smallint [not null, note: 'FK ke dim_program_studi']
+  sk_jalur_masuk smallint [not null, note: 'FK ke dim_jalur_masuk']
+  sk_pend_sebelumnya smallint [not null, note: 'FK ke dim_pendidikan, peran: kualifikasi sebelum masuk']
+  sk_pend_ibu smallint [not null, note: 'FK ke dim_pendidikan, peran: pendidikan ibu']
+  sk_pend_ayah smallint [not null, note: 'FK ke dim_pendidikan, peran: pendidikan ayah']
+  sk_pekerjaan_ibu smallint [not null, note: 'FK ke dim_pekerjaan, peran: pekerjaan ibu']
+  sk_pekerjaan_ayah smallint [not null, note: 'FK ke dim_pekerjaan, peran: pekerjaan ayah']
+  sk_finansial smallint [not null, note: 'FK ke dim_finansial (junk dimension)']
+  sk_status smallint [not null, note: 'FK ke dim_status_akademik']
+  sk_kategori_risiko smallint [not null, note: 'FK ke dim_kategori_risiko; default 0 = Belum dinilai']
+  jumlah_mahasiswa smallint [not null, note: 'Selalu 1. Aditif: penyebut K1, K2, K5']
+  flag_dropout smallint [not null, note: '1 jika status akhir Dropout. Aditif: pembilang K2']
+  flag_lulus_tepat_waktu smallint [not null, note: '1 jika status akhir Graduate. Aditif: pembilang K1']
+  nilai_pend_sebelumnya "numeric(4,1)" [note: 'Nilai kualifikasi sebelum masuk, skala 0-200. Non-aditif (dirata-rata)']
+  nilai_masuk "numeric(4,1)" [note: 'Nilai masuk (admission grade), skala 0-200. Non-aditif (dirata-rata)']
+  kurikuler_tercatat boolean [not null, note: 'FALSE jika seluruh 12 kolom kurikuler sumber bernilai 0 (180 mahasiswa); seluruh measure kurikuler lalu NULL']
+  unit_diakui_s1 smallint [note: 'Unit kurikuler semester 1 yang diakui dari studi sebelumnya (credited). Aditif']
+  unit_diambil_s1 smallint [note: 'Unit kurikuler semester 1 yang diambil (enrolled). Aditif: penyebut K4']
+  unit_dievaluasi_s1 smallint [note: 'Jumlah evaluasi unit semester 1 (evaluations). Aditif']
+  unit_lulus_s1 smallint [note: 'Unit kurikuler semester 1 yang lulus (approved). Aditif: pembilang K4']
+  unit_tanpa_evaluasi_s1 smallint [note: 'Unit semester 1 tanpa evaluasi (without evaluations). Aditif']
+  nilai_rata_s1 "numeric(6,4)" [note: 'Rata-rata nilai unit yang lulus di semester 1, skala 0-20; NULL jika tidak ada unit lulus. Non-aditif: K3']
+  unit_diakui_s2 smallint [note: 'Unit kurikuler semester 2 yang diakui (credited). Aditif']
+  unit_diambil_s2 smallint [note: 'Unit kurikuler semester 2 yang diambil (enrolled). Aditif: penyebut K4']
+  unit_dievaluasi_s2 smallint [note: 'Jumlah evaluasi unit semester 2 (evaluations). Aditif']
+  unit_lulus_s2 smallint [note: 'Unit kurikuler semester 2 yang lulus (approved). Aditif: pembilang K4']
+  unit_tanpa_evaluasi_s2 smallint [note: 'Unit semester 2 tanpa evaluasi (without evaluations). Aditif']
+  nilai_rata_s2 "numeric(6,4)" [note: 'Rata-rata nilai unit yang lulus di semester 2, skala 0-20; NULL jika tidak ada unit lulus. Non-aditif: K3']
+  skor_risiko "numeric(5,4)" [note: 'Peluang putus studi menurut model data mining (0-1), diisi write-back hasil model. Non-aditif: dasar K6']
+}
+
+Table dw.dim_mahasiswa [note: 'Dimensi mahasiswa: profil demografis dan urutan pilihan saat mendaftar, satu baris per mahasiswa. Sumber: data utama.'] {
+  sk_mahasiswa integer [pk, note: 'Surrogate key mahasiswa']
+  id_mahasiswa integer [not null, unique, note: 'Nomor baris di data utama, natural key (dataset tidak memuat NIM)']
+  jenis_kelamin varchar(20) [not null, note: 'Laki-laki / Perempuan (kolom Gender)']
+  usia_masuk smallint [not null, note: 'Usia saat mendaftar, tahun (kolom Age at enrollment)']
+  kelompok_usia varchar(20) [not null, note: 'Kelompok usia: 17-19, 20-22, 23-25, 26-30, > 30 tahun (sama dengan EDA)']
+  urutan_kelompok_usia smallint [not null, note: 'Urutan tampil kelompok usia (1-5)']
+  status_pernikahan varchar(40) [not null, note: 'Status pernikahan (kolom Marital status)']
+  kewarganegaraan varchar(40) [not null, note: 'Negara asal (kolom Nacionality)']
+  kawasan_asal varchar(40) [not null, note: 'Kelompok negara asal: Portugal, Eropa lain, Afrika berbahasa Portugis, Amerika Latin, Lainnya']
+  internasional varchar(20) [not null, note: 'Ya / Tidak (kolom International; sama 100% dengan kewarganegaraan selain Portugal)']
+  perantau varchar(20) [not null, note: 'Ya (perantau) / Tidak (kolom Displaced)']
+  kebutuhan_khusus varchar(20) [not null, note: 'Ya / Tidak (kolom Educational special needs)']
+  urutan_pilihan smallint [not null, note: 'Urutan pilihan prodi saat mendaftar, 0-9 (kolom Application order)']
+}
+
+Table dw.dim_waktu [note: 'Dimensi waktu, grain = tahun angkatan (2008-2017). Sumber: data pendukung World Bank + pemetaan kolom makro data utama.'] {
+  sk_waktu smallint [pk, note: 'Surrogate key berupa tahun angkatan (smart key, mis. 2008); 0 = Tidak diketahui']
+  tahun_angkatan smallint [unique, note: 'Tahun masuk hasil pemetaan indikator makro (NULL hanya untuk anggota Tidak diketahui)']
+  tahun_akademik varchar(20) [not null, note: 'Tahun akademik, mis. 2008/2009']
+  periode_ekonomi varchar(60) [not null, note: 'Krisis finansial global (2008-2010), krisis utang/Troika (2011-2014), pemulihan (2015-2017)']
+  urutan_periode smallint [not null, note: 'Urutan tampil periode ekonomi (untuk Sort by column di dashboard)']
+  pengangguran_pct "numeric(5,2)" [note: 'Tingkat pengangguran Portugal, % angkatan kerja (World Bank SL.UEM.TOTL.NE.ZS)']
+  inflasi_pct "numeric(5,2)" [note: 'Inflasi harga konsumen Portugal, % per tahun (World Bank FP.CPI.TOTL.ZG)']
+  pertumbuhan_pdb_pct "numeric(5,2)" [note: 'Pertumbuhan PDB riil Portugal, % per tahun (World Bank NY.GDP.MKTP.KD.ZG)']
+  pengangguran_dataset "numeric(4,1)" [note: 'Nilai kolom Unemployment rate di data utama; bagian kunci pencocokan (aturan ETL 5)']
+  inflasi_dataset "numeric(4,1)" [note: 'Nilai kolom Inflation rate di data utama; bagian kunci pencocokan (aturan ETL 5)']
+  pdb_dataset "numeric(5,2)" [note: 'Nilai kolom GDP di data utama; bagian kunci pencocokan (aturan ETL 5)']
+  jarak_pemetaan "numeric(5,2)" [note: 'Jarak L1 kombinasi makro dataset ke data World Bank tahun terpilih (makin kecil makin cocok)']
+
+  indexes {
+    (pengangguran_dataset, inflasi_dataset, pdb_dataset) [unique, name: 'uq_dim_waktu_kunci_makro']
+  }
+}
+
+Table dw.dim_jalur_masuk [note: 'Dimensi jalur pendaftaran (18 kode, 7 kategori). Sumber: codebook data utama.'] {
+  sk_jalur_masuk smallint [pk, note: 'Surrogate key jalur masuk; 0 = Tidak diketahui']
+  kode_jalur smallint [not null, unique, note: 'Kode jalur di data utama (kolom Application mode), natural key; -1 = Tidak diketahui']
+  nama_jalur varchar(80) [not null, note: 'Nama jalur (Bahasa Indonesia)']
+  nama_jalur_en varchar(80) [not null, note: 'Nama jalur asli (codebook UCI)']
+  kategori_jalur varchar(60) [not null, note: 'Kategori ringkas (7 kategori), mis. Seleksi reguler, Jalur usia > 23 tahun']
+}
+
+Table dw.dim_kategori_risiko [note: 'Dimensi kategori risiko putus studi hasil model data mining (Belum dinilai, Rendah, Sedang, Tinggi).'] {
+  sk_kategori_risiko smallint [pk, note: 'Kunci kategori: 0 Belum dinilai, 1 Rendah, 2 Sedang, 3 Tinggi']
+  kategori_risiko varchar(20) [not null, unique, note: 'Nama kategori risiko']
+  urutan smallint [not null, note: 'Urutan tampil']
+  skor_min "numeric(5,4)" [note: 'Batas bawah skor risiko (inklusif); batas atas = skor_min kategori berikutnya. Diisi dari hasil model data mining']
+  dihitung_berisiko boolean [not null, note: 'TRUE jika kategori ini dihitung sebagai berisiko pada K6']
+  keterangan varchar(160) [not null, note: 'Penjelasan kategori']
+}
+
+Table dw.dim_program_studi [note: 'Dimensi program studi (17 prodi) dengan hierarki rumpun ISCED-F 2013 -> prodi. Sumber: data utama + data pendukung UNESCO ISCED-F 2013.'] {
+  sk_prodi smallint [pk, note: 'Surrogate key program studi; 0 = Tidak diketahui']
+  kode_prodi smallint [not null, unique, note: 'Kode prodi di data utama (kolom Course), natural key; -1 = Tidak diketahui']
+  nama_prodi varchar(60) [not null, note: 'Nama program studi (Bahasa Indonesia)']
+  nama_prodi_en varchar(60) [not null, note: 'Nama program studi asli (codebook UCI)']
+  waktu_kuliah varchar(20) [not null, note: 'Siang / Malam. Sama 100% dengan kolom Daytime/evening attendance tiap mahasiswa']
+  kode_rumpun_isced smallint [not null, note: 'Kode bidang luas ISCED-F 2013 (0-10; 99 = tidak diketahui)']
+  rumpun_isced varchar(80) [not null, note: 'Nama bidang luas ISCED-F 2013 (Bahasa Indonesia)']
+  rumpun_isced_en varchar(80) [not null, note: 'Nama bidang luas ISCED-F 2013 resmi UNESCO (Bahasa Inggris)']
+}
+
+Table dw.dim_pendidikan [note: 'Dimensi role-playing kualifikasi pendidikan (35 kode, 5 jenjang): pendidikan sebelumnya, pendidikan ibu, pendidikan ayah. Sumber: codebook.'] {
+  sk_pendidikan smallint [pk, note: 'Surrogate key pendidikan; 0 = Tidak diketahui']
+  kode_pendidikan smallint [not null, unique, note: 'Kode kualifikasi di data utama, natural key; -1 = Tidak diketahui']
+  nama_pendidikan varchar(100) [not null, note: 'Label asli kualifikasi (codebook UCI, Bahasa Inggris)']
+  jenjang varchar(60) [not null, note: 'Jenjang ringkas: Dasar atau lebih rendah, Menengah, Pendidikan tinggi, Pascasarjana, Tidak diketahui']
+  urutan_jenjang smallint [not null, note: 'Urutan tampil jenjang']
+}
+
+Table dw.dim_pekerjaan [note: 'Dimensi role-playing pekerjaan orang tua (49 kode, 13 kelompok): pekerjaan ibu, pekerjaan ayah. Sumber: codebook.'] {
+  sk_pekerjaan smallint [pk, note: 'Surrogate key pekerjaan; 0 = Tidak diketahui']
+  kode_pekerjaan smallint [not null, unique, note: 'Kode pekerjaan di data utama, natural key; -1 = Tidak diketahui']
+  nama_pekerjaan varchar(150) [not null, note: 'Label asli pekerjaan (codebook UCI, Bahasa Inggris)']
+  kode_kelompok smallint [not null, note: 'Kode kelompok besar: 0-10 (golongan pokok ISCO), 90 situasi lain, 99 tidak diisi']
+  kelompok_pekerjaan varchar(80) [not null, note: 'Nama kelompok besar pekerjaan (13 kelompok)']
+}
+
+Table dw.dim_finansial [note: 'Junk dimension kondisi finansial: debitur x biaya kuliah lunas x penerima beasiswa (8 kombinasi). Sumber: data utama.'] {
+  sk_finansial smallint [pk, note: 'Surrogate key kombinasi finansial; 0 = Tidak diketahui']
+  kode_debitur smallint [not null, note: '1 = punya utang (kolom Debtor); -1 = Tidak diketahui']
+  kode_biaya_lunas smallint [not null, note: '1 = biaya kuliah lunas (kolom Tuition fees up to date); dasar K5']
+  kode_beasiswa smallint [not null, note: '1 = penerima beasiswa (kolom Scholarship holder)']
+  status_debitur varchar(30) [not null, note: 'Ya (punya utang) / Tidak']
+  status_biaya_kuliah varchar(30) [not null, note: 'Lunas / Menunggak']
+  status_beasiswa varchar(30) [not null, note: 'Penerima beasiswa / Bukan penerima']
+
+  indexes {
+    (kode_debitur, kode_biaya_lunas, kode_beasiswa) [unique, name: 'uq_dim_finansial_kombinasi']
+  }
+}
+
+Table dw.dim_status_akademik [note: 'Dimensi status akademik di akhir masa studi normal. Sumber: kolom Target data utama.'] {
+  sk_status smallint [pk, note: 'Surrogate key status; 0 = Tidak diketahui']
+  kode_status varchar(20) [not null, unique, note: 'Dropout / Enrolled / Graduate, natural key']
+  nama_status varchar(60) [not null, note: 'Putus studi / Belum lulus (masih terdaftar) / Lulus tepat waktu']
+  keterangan varchar(120) [not null, note: 'Penjelasan status']
+  urutan smallint [not null, note: 'Urutan tampil (1 putus studi, 2 belum lulus, 3 lulus tepat waktu)']
+}
+
+Table dw.ref_target_kpi [note: 'Definisi dan target KPI K1-K6 (Bagian 2 laporan). Dipakai dashboard untuk menentukan status Tercapai / Tidak tercapai. Sumber: data/lookup/target_kpi.csv.'] {
+  kode_kpi varchar(5) [pk, note: 'Kode KPI (K1-K6)']
+  perspektif_bsc varchar(60) [not null, note: 'Perspektif Balanced Scorecard']
+  sasaran_strategis varchar(100) [not null, note: 'Sasaran strategis yang diukur KPI']
+  nama_kpi varchar(120) [not null, note: 'Nama KPI']
+  satuan varchar(30) [not null, note: 'Satuan nilai KPI']
+  arah varchar(2) [not null, note: '>= : makin tinggi makin baik; <= : makin rendah makin baik']
+  target "numeric(6,2)" [not null, note: 'Nilai target']
+  dasar_target varchar(300) [not null, note: 'Acuan penetapan target']
+}
+
+Ref: dw.fact_studi_mahasiswa.sk_mahasiswa - dw.dim_mahasiswa.sk_mahasiswa
+Ref: dw.fact_studi_mahasiswa.sk_waktu > dw.dim_waktu.sk_waktu
+Ref: dw.fact_studi_mahasiswa.sk_prodi > dw.dim_program_studi.sk_prodi
+Ref: dw.fact_studi_mahasiswa.sk_jalur_masuk > dw.dim_jalur_masuk.sk_jalur_masuk
+Ref: dw.fact_studi_mahasiswa.sk_pend_sebelumnya > dw.dim_pendidikan.sk_pendidikan
+Ref: dw.fact_studi_mahasiswa.sk_pend_ibu > dw.dim_pendidikan.sk_pendidikan
+Ref: dw.fact_studi_mahasiswa.sk_pend_ayah > dw.dim_pendidikan.sk_pendidikan
+Ref: dw.fact_studi_mahasiswa.sk_pekerjaan_ibu > dw.dim_pekerjaan.sk_pekerjaan
+Ref: dw.fact_studi_mahasiswa.sk_pekerjaan_ayah > dw.dim_pekerjaan.sk_pekerjaan
+Ref: dw.fact_studi_mahasiswa.sk_finansial > dw.dim_finansial.sk_finansial
+Ref: dw.fact_studi_mahasiswa.sk_status > dw.dim_status_akademik.sk_status
+Ref: dw.fact_studi_mahasiswa.sk_kategori_risiko > dw.dim_kategori_risiko.sk_kategori_risiko

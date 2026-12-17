@@ -1,0 +1,45 @@
+SET
+BEGIN
+CREATE FUNCTION
+INSERT 0 2
+INSERT 0 1
+SELECT 29
+ no |   kelompok    |                                            uji                                            | harapan | aktual |             constraint             | hasil 
+----+---------------+-------------------------------------------------------------------------------------------+---------+--------+------------------------------------+-------
+  1 | Baris bawaan  | Anggota Tidak diketahui (kunci 0) ada di 7 dimensi berkode dan 4 kategori risiko tersedia | 00000   | 00000  |                                    | LULUS
+  2 | Baris bawaan  | Default fakta: jumlah_mahasiswa = 1 dan kategori risiko = 0 (Belum dinilai)               | 00000   | 00000  |                                    | LULUS
+  3 | Aturan ETL 8  | Mahasiswa tanpa data kurikuler (semua measure kurikuler NULL) diterima                    | 00000   | 00000  |                                    | LULUS
+  4 | Grain         | Satu mahasiswa tidak boleh punya dua baris fakta                                          | 23505   | 23505  | pk_fact_studi_mahasiswa            | LULUS
+  5 | Foreign key   | sk_prodi yang tidak ada di dim_program_studi ditolak                                      | 23503   | 23503  | fk_fakta_prodi                     | LULUS
+  6 | Foreign key   | Role-playing: sk_pend_ibu yang tidak ada di dim_pendidikan ditolak                        | 23503   | 23503  | fk_fakta_pend_ibu                  | LULUS
+  7 | Foreign key   | sk_kategori_risiko yang tidak ada ditolak                                                 | 23503   | 23503  | fk_fakta_kategori_risiko           | LULUS
+  8 | Foreign key   | Baris dimensi yang masih dipakai fakta tidak bisa dihapus                                 | 23503   | 23503  | fk_fakta_prodi                     | LULUS
+  9 | NOT NULL      | Kunci dimensi pada fakta wajib terisi                                                     | 23502   | 23502  |                                    | LULUS
+ 10 | CHECK measure | jumlah_mahasiswa harus 1                                                                  | 23514   | 23514  | ck_fakta_jumlah_mahasiswa          | LULUS
+ 11 | CHECK measure | flag_dropout hanya 0 atau 1                                                               | 23514   | 23514  | ck_fakta_flag_status               | LULUS
+ 12 | CHECK measure | Mahasiswa tidak bisa putus studi dan lulus tepat waktu sekaligus                          | 23514   | 23514  | ck_fakta_flag_status               | LULUS
+ 13 | CHECK measure | Nilai masuk di luar skala 0-200 ditolak                                                   | 23514   | 23514  | ck_fakta_nilai_awal_rentang        | LULUS
+ 14 | CHECK measure | Unit lulus tidak boleh melebihi unit diambil                                              | 23514   | 23514  | ck_fakta_unit_s1_valid             | LULUS
+ 15 | CHECK measure | Hitungan unit tidak boleh negatif                                                         | 23514   | 23514  | ck_fakta_unit_s2_valid             | LULUS
+ 16 | CHECK measure | Nilai semester 0 ditolak (harus NULL)                                                     | 23514   | 23514  | ck_fakta_nilai_s1_rentang          | LULUS
+ 17 | CHECK measure | Nilai semester di atas 20 ditolak                                                         | 23514   | 23514  | ck_fakta_nilai_s1_rentang          | LULUS
+ 18 | CHECK measure | Skor risiko di luar 0-1 ditolak                                                           | 23514   | 23514  | ck_fakta_skor_risiko_rentang       | LULUS
+ 19 | Aturan ETL 7  | Ada nilai semester padahal unit lulus 0 -> ditolak                                        | 23514   | 23514  | ck_fakta_nilai_s1_null_tanpa_lulus | LULUS
+ 20 | Aturan ETL 7  | Nilai semester kosong padahal ada unit lulus -> ditolak                                   | 23514   | 23514  | ck_fakta_nilai_s1_null_tanpa_lulus | LULUS
+ 21 | Aturan ETL 8  | Ditandai tanpa data kurikuler tetapi measure kurikuler terisi -> ditolak                  | 23514   | 23514  | ck_fakta_kurikuler_konsisten       | LULUS
+ 22 | Aturan ETL 8  | Ditandai punya data kurikuler tetapi hitungan unit kosong -> ditolak                      | 23514   | 23514  | ck_fakta_kurikuler_konsisten       | LULUS
+ 23 | Dimensi       | dim_waktu: smart key harus sama dengan tahun angkatan                                     | 23514   | 23514  | ck_dim_waktu_smart_key             | LULUS
+ 24 | Dimensi       | dim_waktu: tahun angkatan wajib punya indikator makro lengkap                             | 23514   | 23514  | ck_dim_waktu_makro_lengkap         | LULUS
+ 25 | Dimensi       | dim_program_studi: kode prodi (natural key) tidak boleh ganda                             | 23505   | 23505  | uq_dim_program_studi_kode          | LULUS
+ 26 | Dimensi       | dim_finansial: kombinasi kode tidak boleh ganda                                           | 23505   | 23505  | uq_dim_finansial_kombinasi         | LULUS
+ 27 | Dimensi       | dim_finansial: kode biner hanya -1, 0, atau 1                                             | 23514   | 23514  | ck_dim_finansial_kode              | LULUS
+ 28 | Dimensi       | dim_mahasiswa: usia masuk di luar 15-99 tahun ditolak                                     | 23514   | 23514  | ck_dim_mahasiswa_usia              | LULUS
+ 29 | Referensi     | ref_target_kpi: arah hanya >= atau <=                                                     | 23514   | 23514  | ck_ref_target_kpi_arah             | LULUS
+(29 rows)
+
+ jumlah_uji | lulus | gagal 
+------------+-------+-------
+         29 |    29 |     0
+(1 row)
+
+ROLLBACK
