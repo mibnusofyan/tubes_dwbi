@@ -1,0 +1,19 @@
+kode,label_en,label_id,kategori_id
+1,1st phase - general contingent,Fase 1 - kontingen umum,Seleksi reguler (fase 1-3)
+2,Ordinance No. 612/93,Peraturan No. 612/93,Peraturan khusus
+5,1st phase - special contingent (Azores Island),Fase 1 - kontingen khusus Kep. Azores,Kontingen khusus kepulauan
+7,Holders of other higher courses,Pemegang ijazah pendidikan tinggi lain,Pemegang ijazah lain
+10,Ordinance No. 854-B/99,Peraturan No. 854-B/99,Peraturan khusus
+15,International student (bachelor),Mahasiswa internasional (sarjana),Mahasiswa internasional
+16,1st phase - special contingent (Madeira Island),Fase 1 - kontingen khusus Kep. Madeira,Kontingen khusus kepulauan
+17,2nd phase - general contingent,Fase 2 - kontingen umum,Seleksi reguler (fase 1-3)
+18,3rd phase - general contingent,Fase 3 - kontingen umum,Seleksi reguler (fase 1-3)
+26,"Ordinance No. 533-A/99, item b2) (Different Plan)",Peraturan No. 533-A/99 b2 (rencana studi berbeda),Peraturan khusus
+27,"Ordinance No. 533-A/99, item b3 (Other Institution)",Peraturan No. 533-A/99 b3 (institusi lain),Peraturan khusus
+39,Over 23 years old,Usia di atas 23 tahun,Jalur usia > 23 tahun
+42,Transfer,Transfer,Pindahan/alih program
+43,Change of course,Pindah program studi,Pindahan/alih program
+44,Technological specialization diploma holders,Pemegang diploma spesialisasi teknologi,Pemegang ijazah lain
+51,Change of institution/course,Pindah institusi/program studi,Pindahan/alih program
+53,Short cycle diploma holders,Pemegang diploma siklus pendek,Pemegang ijazah lain
+57,Change of institution/course (International),Pindah institusi/program studi (internasional),Pindahan/alih program

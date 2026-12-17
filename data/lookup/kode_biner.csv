@@ -1,0 +1,17 @@
+variabel,kode,label_en,label_id
+Daytime/evening attendance,1,daytime,Siang
+Daytime/evening attendance,0,evening,Malam
+Displaced,1,yes,Ya (perantau)
+Displaced,0,no,Tidak
+Educational special needs,1,yes,Ya
+Educational special needs,0,no,Tidak
+Debtor,1,yes,Ya (punya utang)
+Debtor,0,no,Tidak
+Tuition fees up to date,1,yes,Lunas
+Tuition fees up to date,0,no,Menunggak
+Gender,1,male,Laki-laki
+Gender,0,female,Perempuan
+Scholarship holder,1,yes,Penerima beasiswa
+Scholarship holder,0,no,Bukan penerima
+International,1,yes,Ya
+International,0,no,Tidak

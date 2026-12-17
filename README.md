@@ -13,6 +13,7 @@ Repositori ini diisi bertahap, satu commit per fase.
 | Fase | Isi | Bagian laporan | Status |
 |---|---|---|---|
 | 1 | Objective, Balanced Scorecard, dan KPI | Bagian 2 | Selesai (draf) |
+| 2 | Akuisisi data dan EDA | Bagian 3 | Selesai (draf) |
 
 ## Fase 1 — Objective, Balanced Scorecard, dan KPI
 
@@ -34,10 +35,39 @@ Objective diturunkan menjadi lima sasaran strategis dan enam KPI. Baseline adala
 | `data/lookup/target_kpi.csv` | Definisi dan target K1–K6, ikut dimuat ke data warehouse |
 | `scripts/03_gambar_peta_strategi.py` | Membuat ulang gambar peta strategi |
 
+## Fase 2 — Akuisisi data dan EDA
+
+| Data | Peran | Lisensi |
+|---|---|---|
+| [*Predict Students' Dropout and Academic Success*](https://archive.ics.uci.edu/dataset/697), UCI Machine Learning Repository #697 | Data utama: 4.424 mahasiswa × 37 kolom, angkatan 2008–2017 | CC BY 4.0 |
+| Indikator World Bank untuk Portugal, 2005–2020 | Data pendukung 1: pengangguran, inflasi, dan pertumbuhan PDB per tahun angkatan | CC BY 4.0 |
+| ISCED-F 2013, UNESCO Institute for Statistics | Data pendukung 2: pengelompokan 17 prodi ke 9 rumpun ilmu | – |
+
+Temuan utama EDA:
+
+- 32,1% mahasiswa putus studi, 49,9% lulus tepat waktu, dan 17,9% belum lulus.
+- Angka putus studi jauh lebih tinggi pada mahasiswa yang menunggak biaya kuliah (86,6%, dibanding 24,7% yang lunas), masuk pada usia 26–30 tahun (59,8%, dibanding 21,0% pada usia 17–19 tahun), dan bukan penerima beasiswa (38,7%, dibanding 12,2% penerima).
+- Kolom makro di dataset cocok dengan 10 tahun angkatan yang berbeda (2008–2017), sehingga data World Bank bisa dihubungkan per angkatan.
+- 180 mahasiswa Desain Animasi dan Multimedia tidak punya data kurikuler. Nilainya dijadikan NULL dan diberi penanda.
+- Temuan kualitas data dirumuskan menjadi 13 aturan transformasi ETL (Bagian 3 §3.7.3).
+
+| Berkas | Isi |
+|---|---|
+| `data/raw/` | Unduhan asli: data utama, codebook UCI, dan indikator World Bank |
+| `data/lookup/` | Tabel decode kode numerik ke label bahasa Indonesia |
+| `data/pendukung/` | Data makro World Bank, pemetaan kolom makro ke tahun angkatan, dan pemetaan prodi ke ISCED-F 2013 |
+| `data/README.md` | Asal-usul setiap berkas data |
+| `scripts/01_siapkan_lookup.py`, `scripts/02_siapkan_makro_worldbank.py` | Menyiapkan tabel lookup dan data makro |
+| `notebooks/01_eda.ipynb` | EDA: profil data, sembilan grafik, verifikasi pemetaan tahun angkatan, dan aturan transformasi |
+| `laporan/bagian3_analisis_sumber_data.md` | Bagian 3 laporan, dengan grafik di `laporan/gambar/eda_*.png` |
+
 ## Menjalankan ulang
 
 Dari folder proyek, dengan Python 3.13 beserta pandas, NumPy, SciPy, matplotlib, dan Jupyter:
 
 ```
-python scripts/03_gambar_peta_strategi.py   # gambar peta strategi Bagian 2
+python -I scripts/01_siapkan_lookup.py            # codebook UCI → data/lookup/*.csv dan tabel ISCED-F
+python -I scripts/02_siapkan_makro_worldbank.py   # JSON World Bank → data/pendukung/makro_portugal_worldbank.csv
+# buka notebooks/01_eda.ipynb lalu Run All        → gambar eda_*, pemetaan_makro_tahun.csv, target_kpi.csv
+python scripts/03_gambar_peta_strategi.py         # gambar peta strategi Bagian 2
 ```

@@ -1,0 +1,36 @@
+kode,label_en,jenjang_id,urutan_jenjang
+1,Secondary Education - 12th Year of Schooling or Eq.,Menengah,2
+2,Higher Education - Bachelor's Degree,Pendidikan tinggi (diploma/sarjana),3
+3,Higher Education - Degree,Pendidikan tinggi (diploma/sarjana),3
+4,Higher Education - Master's,Pascasarjana,4
+5,Higher Education - Doctorate,Pascasarjana,4
+6,Frequency of Higher Education,Pendidikan tinggi (diploma/sarjana),3
+9,12th Year of Schooling - Not Completed,Menengah,2
+10,11th Year of Schooling - Not Completed,Menengah,2
+11,7th Year (Old),Dasar atau lebih rendah,1
+12,Other - 11th Year of Schooling,Menengah,2
+13,2nd year complementary high school course,Menengah,2
+14,10th Year of Schooling,Menengah,2
+15,10th year of schooling - not completed,Menengah,2
+18,General commerce course,Menengah,2
+19,Basic Education 3rd Cycle (9th/10th/11th Year) or Equiv.,Dasar atau lebih rendah,1
+20,Complementary High School Course,Menengah,2
+22,Technical-professional course,Menengah,2
+25,Complementary High School Course - not concluded,Menengah,2
+26,7th year of schooling,Dasar atau lebih rendah,1
+27,2nd cycle of the general high school course,Menengah,2
+29,9th Year of Schooling - Not Completed,Dasar atau lebih rendah,1
+30,8th year of schooling,Dasar atau lebih rendah,1
+31,General Course of Administration and Commerce,Menengah,2
+33,Supplementary Accounting and Administration,Menengah,2
+34,Unknown,Tidak diketahui,0
+35,Can't read or write,Dasar atau lebih rendah,1
+36,Can read without having a 4th year of schooling,Dasar atau lebih rendah,1
+37,Basic education 1st cycle (4th/5th year) or equiv.,Dasar atau lebih rendah,1
+38,Basic Education 2nd Cycle (6th/7th/8th Year) or Equiv.,Dasar atau lebih rendah,1
+39,Technological specialization course,Menengah,2
+40,Higher education - degree (1st cycle),Pendidikan tinggi (diploma/sarjana),3
+41,Specialized higher studies course,Pendidikan tinggi (diploma/sarjana),3
+42,Professional higher technical course,Pendidikan tinggi (diploma/sarjana),3
+43,Higher Education - Master (2nd cycle),Pascasarjana,4
+44,Higher Education - Doctorate (3rd cycle),Pascasarjana,4

@@ -1,0 +1,13 @@
+kode_isced,bidang_en,bidang_id
+00,Generic programmes and qualifications,Program dan kualifikasi umum
+01,Education,Pendidikan
+02,Arts and humanities,Seni dan humaniora
+03,"Social sciences, journalism and information","Ilmu sosial, jurnalistik dan informasi"
+04,"Business, administration and law","Bisnis, administrasi dan hukum"
+05,"Natural sciences, mathematics and statistics","Ilmu alam, matematika dan statistika"
+06,Information and Communication Technologies,Teknologi informasi dan komunikasi
+07,"Engineering, manufacturing and construction","Teknik, manufaktur dan konstruksi"
+08,"Agriculture, forestry, fisheries and veterinary","Pertanian, kehutanan, perikanan dan kedokteran hewan"
+09,Health and welfare,Kesehatan dan kesejahteraan
+10,Services,Jasa
+99,Field unknown,Tidak diketahui

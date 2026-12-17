@@ -1,0 +1,4 @@
+kode,label_id,flag_dropout,flag_lulus_tepat_waktu,keterangan,urutan
+Dropout,Putus studi,1,0,Keluar sebelum menyelesaikan studi,1
+Enrolled,Belum lulus (masih terdaftar),0,0,Masih terdaftar setelah masa studi normal berakhir,2
+Graduate,Lulus tepat waktu,0,1,Lulus dalam masa studi normal,3
